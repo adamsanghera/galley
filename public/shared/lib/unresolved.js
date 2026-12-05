@@ -19,7 +19,7 @@ export function addCounts(a, b) {
 
 /**
  * Pills counting what waits on you, in the colors the cards use: suggested
- * resolves (green), answers to your comments (teal), then agents asking and
+ * resolves (green), answers to your comments (magenta), then agents asking and
  * empty fields (blue), then what waits on an agent; each left out at zero.
  * `where` ends their titles.
  */

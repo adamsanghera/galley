@@ -82,8 +82,8 @@
   --state-suggested: var(--success);
   --state-outdated: var(--warning);
   --state-turn: var(--accent);
-  /* An answer to the human's own comment, told apart from an agent asking for attention (--state-turn). */
-  --state-answered: rgb(0, 120, 118);
+  /* An answer to the human's own comment, told apart from an agent asking (--state-turn, blue) and from a suggested resolve (--state-suggested, green): magenta sits far from both. */
+  --state-answered: rgb(184, 44, 132);
   --state-draft: var(--text-faint);
   --on-state-open: rgb(255, 255, 255);
   --on-state-suggested: rgb(255, 255, 255);
@@ -145,7 +145,7 @@
   --danger: rgb(217, 108, 108);
   --state-open: rgb(240, 124, 0);
   --on-state-open: rgb(30, 30, 32);
-  --state-answered: rgb(64, 196, 188);
+  --state-answered: rgb(240, 124, 196);
   --on-state-answered: rgb(30, 30, 32);
   --on-state-suggested: rgb(30, 30, 32);
   --on-state-outdated: rgb(30, 30, 32);

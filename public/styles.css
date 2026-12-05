@@ -535,7 +535,7 @@ h1 .badge-merged { vertical-align: middle; font-size: var(--text-sm); }
 /* Spelled out because ::highlight() cannot reliably read custom properties: each is its --state-* token's hue (public/shared/styles/tokens.css). */
 ::highlight(dv-description-open) { background-color: rgba(240, 124, 0, 0.2); }
 ::highlight(dv-description-turn) { background-color: rgba(53, 101, 226, 0.18); }
-::highlight(dv-description-answered) { background-color: rgba(0, 150, 146, 0.2); }
+::highlight(dv-description-answered) { background-color: rgba(214, 64, 158, 0.18); }
 ::highlight(dv-description-suggested) { background-color: rgba(58, 154, 67, 0.2); }
 ::highlight(dv-description-pending) { background-color: rgba(152, 152, 164, 0.24); }
 ::highlight(dv-description-active) { background-color: rgba(240, 124, 0, 0.34); }
