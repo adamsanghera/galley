@@ -41,7 +41,43 @@ export function sharedChrome() {
   return () => (launching ??= launchChrome());
 }
 
-/** Starts a headless Chrome with a throwaway profile. */
+// Every Chrome this process started and hasn't closed: its process group and its profile.
+const running = new Map();
+
+/**
+ * Stops every Chrome still running, and removes its profile. Chrome runs in
+ * a process group of its own (so close() stops its helpers too), which also
+ * means it would outlive this process; so this runs as the process exits,
+ * however it exits: a script's process.exit(), a test that throws, Ctrl-C.
+ */
+function stopAll() {
+  for (const [pid, profile] of running) {
+    try {
+      process.kill(-pid, "SIGTERM");
+    } catch {}
+    try {
+      // Chrome may still be writing its profile as it stops, so the removal retries, and a profile left behind is no reason to fail the exit.
+      fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+    } catch {}
+  }
+  running.clear();
+}
+
+let stopsOnExit = false;
+function stopAllOnExit() {
+  if (stopsOnExit) return;
+  stopsOnExit = true;
+  process.once("exit", stopAll);
+  // A signal skips "exit" unless something handles it, so these stop Chrome and then exit as the signal would have.
+  for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129]]) {
+    process.once(signal, () => {
+      stopAll();
+      process.exit(code);
+    });
+  }
+}
+
+/** Starts a headless Chrome with a throwaway profile, stopped by close() or, at the latest, when this process exits. */
 export async function launchChrome() {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "galley-chrome-"));
   // Its own process group, so close() can stop Chrome's helper processes along with it.
@@ -50,6 +86,8 @@ export async function launchChrome() {
     ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", "about:blank"],
     { stdio: "ignore", detached: true },
   );
+  running.set(proc.pid, profile);
+  stopAllOnExit();
   // Chrome writes the port it picked to DevToolsActivePort in the profile.
   const readPort = () => {
     try {
@@ -60,6 +98,7 @@ export async function launchChrome() {
   };
   const port = await until(readPort, { what: "Chrome to start" }).catch((err) => {
     process.kill(-proc.pid, "SIGTERM");
+    running.delete(proc.pid);
     throw err;
   });
   const endpoint = `http://127.0.0.1:${port}`;
@@ -76,6 +115,7 @@ export async function launchChrome() {
       const exited = new Promise((resolve) => proc.once("exit", resolve));
       process.kill(-proc.pid, "SIGTERM");
       await exited;
+      running.delete(proc.pid);
       try {
         fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
       } catch {
