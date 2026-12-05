@@ -284,10 +284,10 @@ test("the file list badges a file's threads by whose turn they are, and a folded
   const agentStore = await openStore(home);
   agentStore.reply(id, "To reuse compute().", { name: "agent", kind: "agent" });
   agentStore.close();
-  await page.waitFor(() => document.querySelector("#tree .unresolved")?.dataset.waitingOn === "human", { what: "app.js to turn to the human" });
+  await page.waitFor(() => document.querySelector("#tree .unresolved")?.dataset.waitingOn === "answered", { what: "app.js to turn to the human, answered" });
 
   await page.eval(() => document.querySelector('#tree .dir-label[data-dir="src"]').click());
-  assert.deepEqual(await badges(), ["src human 1"], "a folded folder sums its files'");
+  assert.deepEqual(await badges(), ["src answered 1"], "a folded folder sums its files'");
   await page.eval(() => document.querySelector('#tree .dir-label[data-dir="src"]').click());
 
   await page.eval(() => document.querySelector('#rail .thread-head [data-action="resolved"]').click());

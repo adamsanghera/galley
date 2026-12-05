@@ -136,16 +136,16 @@ test("the file list badges docs' threads by whose turn they are, and a closed fo
   const badges = () =>
     page.eval(() => [...document.querySelectorAll("#tree .unresolved")].map((b) => `${b.parentElement.querySelector(".name").textContent} ${b.dataset.waitingOn} ${b.textContent}`));
   await page.waitFor(() => document.querySelectorAll("#tree .unresolved").length === 3, { what: "the badges" });
-  assert.deepEqual(await badges(), ["notes human 1", "notes agent 1", "plan agent 1"]);
+  assert.deepEqual(await badges(), ["notes suggested 1", "notes agent 1", "plan agent 1"], "a suggested resolve is green");
 
   await click(page, "#tree .dir-label");
-  assert.deepEqual(await badges(), ["note human 1", "note agent 1", "plan agent 1"], "an open folder leaves the counts to its docs");
+  assert.deepEqual(await badges(), ["note suggested 1", "note agent 1", "plan agent 1"], "an open folder leaves the counts to its docs");
 
   viewer.store.reply(plan, "It reads it now.", AGENT);
-  await page.waitFor(() => document.querySelector('#tree .file[data-path="plan.md"] .unresolved')?.dataset.waitingOn === "human", { what: "plan.md to turn to the human" });
+  await page.waitFor(() => document.querySelector('#tree .file[data-path="plan.md"] .unresolved')?.dataset.waitingOn === "answered", { what: "plan.md to turn to the human, answered" });
   viewer.store.setStatus(suggested, "resolved", HUMAN);
   await page.waitFor(() => document.querySelectorAll("#tree .unresolved").length === 2, { what: "the resolved thread's badge to clear" });
-  assert.deepEqual(await badges(), ["note agent 1", "plan human 1"]);
+  assert.deepEqual(await badges(), ["note agent 1", "plan answered 1"], "the human's comment, answered, is teal");
 });
 
 test("a closed card resolves in one click, which clears its highlight", { skip: chromeMissing }, async (t) => {

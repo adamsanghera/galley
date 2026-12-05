@@ -184,11 +184,11 @@ test("countsByEntry counts each entry's unresolved threads by whose turn, leavin
   comment(store, V1, { startLine: 4, endLine: 4 });
   comment(store, V1, { pending: true });
   store.reply(asked, "To keep it inline.", AGENT);
-  assert.deepEqual(store.countsByEntry(REPO), { [ENTRY]: { human: 1, agent: 1 } });
+  assert.deepEqual(store.countsByEntry(REPO), { [ENTRY]: { human: 1, agent: 1, answered: 1, suggested: 0 } });
   store.setStatus(asked, "resolved", HUMAN);
-  assert.deepEqual(store.countsByEntry(REPO), { [ENTRY]: { human: 0, agent: 1 } });
+  assert.deepEqual(store.countsByEntry(REPO), { [ENTRY]: { human: 0, agent: 1, answered: 0, suggested: 0 } });
   comment(store, V1, { entry: "feat/b", author: AGENT });
-  assert.deepEqual(store.countsByEntry(REPO)["feat/b"], { human: 1, agent: 0 }, "an agent's own comment waits on the human");
+  assert.deepEqual(store.countsByEntry(REPO)["feat/b"], { human: 1, agent: 0, answered: 0, suggested: 0 }, "an agent's own comment waits on the human, and is no answer");
 });
 
 test("waitingOnAgent stays inside its repo and entries", async () => {

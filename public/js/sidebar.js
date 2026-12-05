@@ -167,7 +167,10 @@ function unresolvedByPath() {
   const counts = new Map();
   for (const t of state.comments.threads) {
     if (t.kind === "branch" || t.status === "resolved" || t.pending || !t.waitingOn) continue;
-    counts.set(t.path, addCounts(counts.get(t.path) ?? NONE, { human: Number(t.waitingOn === "human"), agent: Number(t.waitingOn === "agent") }));
+    const mine = t.waitingOn === "human";
+    const answered = mine && t.status === "open" && t.messages?.[0]?.authorKind === "human";
+    const suggested = mine && t.status === "suggested";
+    counts.set(t.path, addCounts(counts.get(t.path) ?? NONE, { human: Number(mine), agent: Number(t.waitingOn === "agent"), answered: Number(answered), suggested: Number(suggested) }));
   }
   return counts;
 }

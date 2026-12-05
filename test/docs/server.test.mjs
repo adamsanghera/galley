@@ -144,9 +144,9 @@ test("the tree counts each doc's unresolved threads by whose turn", async (t) =>
   t.after(() => fs.rm(file));
   const id = store.createThread({ file, content: "# Counted\n", blockIndex: 0, body: "Why?", author: AGENT });
   const unresolved = async () => JSON.parse((await get("/docs/api/tree")).body).unresolved["notes/counted.md"];
-  assert.deepEqual(await unresolved(), { human: 1, agent: 0 }, "an agent's question waits on the human");
+  assert.deepEqual(await unresolved(), { human: 1, agent: 0, answered: 0, suggested: 0 }, "an agent's question waits on the human, and answers nothing of theirs");
   store.reply(id, "Because.", HUMAN);
-  assert.deepEqual(await unresolved(), { human: 0, agent: 1 });
+  assert.deepEqual(await unresolved(), { human: 0, agent: 1, answered: 0, suggested: 0 });
 
   store.setStatus(id, "resolved", HUMAN);
   assert.equal(await unresolved(), undefined);
@@ -163,7 +163,7 @@ test("the tree counts a doc's empty fields beside its threads, and a field leave
   store.answerField({ file, content: form, id: "a", body: "Mine.", author: HUMAN, pending: true });
   assert.deepEqual(await counts(), { human: 0, agent: 0, fields: 1 }, "a batched answer takes its field out, like a draft");
   store.sendPending(HUMAN);
-  assert.deepEqual(await counts(), { human: 0, agent: 1, fields: 1 });
+  assert.deepEqual(await counts(), { human: 0, agent: 1, answered: 0, suggested: 0, fields: 1 });
 });
 
 test("files outside the root are refused", async () => {

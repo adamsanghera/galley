@@ -9,7 +9,10 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
-/* The pills sit together at the row's right edge. Threads waiting on you are filled, in the color cards use for your turn, and threads waiting on an agent stay quiet. */
+/* The pills sit together at the row's right edge. Threads waiting on you are filled, in the colors the cards use (suggested resolves green, answers teal, asks blue), and threads waiting on an agent stay quiet. */
 .name + .unresolved { margin-left: auto; }
+.unresolved + .unresolved { margin-left: 3px; }
+.unresolved[data-waiting-on="suggested"] { background: var(--state-suggested); color: var(--on-state-suggested); }
+.unresolved[data-waiting-on="answered"] { background: var(--state-answered); color: var(--on-state-answered); }
 .unresolved[data-waiting-on="human"] { background: var(--state-turn); color: var(--on-state-turn); }
 .unresolved[data-waiting-on="agent"] { border-color: var(--border-strong); color: var(--text-soft); }

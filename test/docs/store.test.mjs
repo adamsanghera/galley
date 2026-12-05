@@ -339,7 +339,7 @@ test("unresolvedUnder counts each doc's unresolved threads by whose turn, by pat
   comment(outside, "Beside the folder.\n");
   store.setStatus(suggested, "suggested", AGENT, "Fixed.");
 
-  assert.deepEqual(store.unresolvedUnder(path.join(dir, "counted")), { "sub/nested.md": { human: 1, agent: 1 }, "top.md": { human: 0, agent: 1 } });
+  assert.deepEqual(store.unresolvedUnder(path.join(dir, "counted")), { "sub/nested.md": { human: 1, agent: 1, answered: 0, suggested: 1 }, "top.md": { human: 0, agent: 1, answered: 0, suggested: 0 } });
 });
 
 test("pending comments stay out of agent views until the batch is sent", async () => {
