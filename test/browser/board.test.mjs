@@ -154,3 +154,31 @@ test("Done that can't reach galley, or that galley refuses, says why under the a
     started.server.close();
   }
 });
+
+test("a group folded on the home page stays folded when the page reloads its main, and on the next visit", options, async () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "galley-fold-"));
+  const boards = await openBoardStore(home);
+  const author = { name: "agent s1", kind: "agent", session: "s1" };
+  const { key } = boards.init({ worktree: home, feat: "plan", board: REFERENCE, author });
+  boards.ask(key, "2a", "patch the state by hand", author);
+  const started = await startServer({ home, port: 0, store: await openStore(home), boards });
+  try {
+    const page = await (await chrome()).open(`${started.origin}/`);
+    const open = () => page.eval(() => document.querySelector('details[data-fold="waiting:plan"]').open);
+    assert.equal(await open(), true);
+    await page.eval(() => {
+      document.querySelector('details[data-fold="waiting:plan"] > summary').click();
+    });
+    assert.equal(await open(), false);
+    boards.ask(key, "4", "look at this too", author);
+    await until(() => page.eval(() => document.querySelector('details[data-fold="waiting:plan"] .count')?.textContent === "2"), { what: "the page to reload its main" });
+    assert.equal(await open(), false, "still folded after the swap");
+    await page.goto(`${started.origin}/`);
+    await page.waitFor(() => document.querySelector('details[data-fold="waiting:plan"]'), { what: "the group" });
+    assert.equal(await open(), false, "and on the next visit");
+    await page.eval(() => localStorage.removeItem("galley.board.folded"));
+  } finally {
+    started.server.closeAllConnections();
+    started.server.close();
+  }
+});

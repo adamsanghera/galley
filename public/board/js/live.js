@@ -2,13 +2,37 @@
  * Keeps a board page or the home page current: when the store changes (a
  * board written, a comment made), fetches the page's <main> again and swaps
  * it in. It also sends an ask's Done form, which a plain form can't: writes
- * are JSON from galley's own page. Everything else on these pages is links.
+ * are JSON from galley's own page. And it keeps folded what the human
+ * folded (<details data-fold>), across these swaps and across visits.
+ * Everything else on these pages is links.
  */
 const SETTLE_MS = 150;
 // How often a refresh put off by typing is tried again.
 const RETRY_MS = 1000;
 
 let timer = null;
+
+const FOLDED_KEY = "galley.board.folded";
+const folded = new Set(JSON.parse(localStorage.getItem(FOLDED_KEY) ?? "[]"));
+
+/** Folds what the human folded before; anything new starts open. */
+function restoreFolds() {
+  for (const details of document.querySelectorAll("details[data-fold]")) details.open = !folded.has(details.dataset.fold);
+}
+
+document.addEventListener(
+  "toggle",
+  (event) => {
+    const key = event.target.dataset?.fold;
+    if (!key) return;
+    if (event.target.open) folded.delete(key);
+    else folded.add(key);
+    localStorage.setItem(FOLDED_KEY, JSON.stringify([...folded]));
+  },
+  // toggle doesn't bubble, so it's heard on its way down.
+  true,
+);
+restoreFolds();
 
 /** Whether the human is typing a note in an ask's form, which swapping the page would throw away. */
 function typing() {
@@ -26,7 +50,10 @@ async function refresh() {
   const url = new URL(location.href);
   url.searchParams.set("main", "");
   const res = await fetch(url, { cache: "no-store" });
-  if (res.ok) document.querySelector("main").innerHTML = await res.text();
+  if (res.ok) {
+    document.querySelector("main").innerHTML = await res.text();
+    restoreFolds();
+  }
 }
 
 const events = new EventSource("/api/store-events");
