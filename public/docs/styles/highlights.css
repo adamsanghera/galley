@@ -1,12 +1,16 @@
 /* Highlight pseudo-elements do not reliably read custom properties, so the colors are spelled out per theme, each in its --state-* token's hue (public/shared/styles/tokens.css). */
 ::highlight(mdview-comment-open) { background-color: rgba(240, 124, 0, 0.2); }
 ::highlight(mdview-comment-suggested) { background-color: rgba(58, 154, 67, 0.2); }
+::highlight(mdview-comment-turn) { background-color: rgba(45, 95, 225, 0.16); }
+::highlight(mdview-comment-answered) { background-color: rgba(0, 150, 146, 0.2); }
 ::highlight(mdview-comment-active),
 ::highlight(mdview-comment-selection) { background-color: rgba(240, 124, 0, 0.34); }
 ::highlight(mdview-comment-draft) { background-color: rgba(152, 152, 164, 0.24); text-decoration: underline dashed rgba(152, 152, 164, 0.9); }
 ::highlight(mdview-comment-now) { background-color: rgba(45, 95, 225, 0.14); }
 [data-theme="dark"] ::highlight(mdview-comment-open) { background-color: rgba(240, 124, 0, 0.22); }
 [data-theme="dark"] ::highlight(mdview-comment-suggested) { background-color: rgba(87, 192, 97, 0.2); }
+[data-theme="dark"] ::highlight(mdview-comment-turn) { background-color: rgba(106, 167, 255, 0.2); }
+[data-theme="dark"] ::highlight(mdview-comment-answered) { background-color: rgba(64, 196, 188, 0.2); }
 [data-theme="dark"] ::highlight(mdview-comment-active),
 [data-theme="dark"] ::highlight(mdview-comment-selection) { background-color: rgba(240, 124, 0, 0.4); }
 [data-theme="dark"] ::highlight(mdview-comment-draft) { background-color: rgba(152, 152, 164, 0.25); text-decoration: underline dashed rgba(152, 152, 164, 0.9); }

@@ -10,6 +10,8 @@ const HIGHLIGHTS =
   "highlights" in CSS
     ? {
         open: new Highlight(),
+        turn: new Highlight(),
+        answered: new Highlight(),
         suggested: new Highlight(),
         draft: new Highlight(),
         active: new Highlight(),
@@ -24,6 +26,18 @@ if (HIGHLIGHTS) {
   for (const [name, highlight] of Object.entries(HIGHLIGHTS)) CSS.highlights.set(`mdview-comment-${name}`, highlight);
 }
 
+/**
+ * How a thread is tinted, as its card is (public/shared/lib/cards.js):
+ * draft, suggested, "answered" (the human's comment, which an agent has
+ * answered), "turn" (an agent's own thread, asking for the human), or open.
+ */
+function markOf(thread) {
+  if (thread?.pending) return "draft";
+  if (thread?.status === "suggested") return "suggested";
+  if (thread?.waitingOn !== "human") return "open";
+  return thread.messages?.[0]?.authorKind === "human" ? "answered" : "turn";
+}
+
 /** Paints every comment mark: the highlights in the text and the ticks on the TOC's line. */
 export function paintMarks() {
   renderTocMarks();
@@ -32,7 +46,7 @@ export function paintMarks() {
   const comments = state.comments;
   for (const [id, range] of comments.ranges) {
     const thread = threadById(id);
-    HIGHLIGHTS[thread?.pending ? "draft" : thread?.status === "suggested" ? "suggested" : "open"].add(range);
+    HIGHLIGHTS[markOf(thread)].add(range);
     if (id === comments.active) HIGHLIGHTS.active.add(range);
   }
   const now = comments.nowRanges.get(comments.active);
@@ -84,7 +98,8 @@ export function renderTocMarks() {
   layer.className = "toc-marks";
   layer.innerHTML = marks
     .map(({ id, thread, top }) => {
-      const kind = thread.pending ? "pending" : thread.status;
+      const mark = markOf(thread);
+      const kind = thread.status === "resolved" ? "resolved" : mark === "draft" ? "pending" : mark;
       const active = id === comments.active ? " data-active" : "";
       const preview = truncate(thread.messages[0].body.replace(/\s+/g, " "), MARK_PREVIEW_CHARS);
       return `<button class="toc-mark" type="button" tabindex="-1" data-thread="${id}" data-kind="${kind}"${active} style="top: ${top.toFixed(1)}px" title="#${id}: ${escapeHtml(preview)}"></button>`;
