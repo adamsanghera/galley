@@ -34,10 +34,10 @@ document.addEventListener(
 );
 restoreFolds();
 
-/** Whether the human is typing a note in an ask's form, which swapping the page would throw away. */
+/** Whether the human is typing into a form on the page (a note, a reply), which swapping the page would throw away. */
 function typing() {
   const field = document.activeElement;
-  return Boolean(field?.closest?.("form.ask-done") && field.value);
+  return Boolean(field?.closest?.("main form") && field.value);
 }
 
 async function refresh() {
@@ -62,14 +62,18 @@ events.addEventListener("change", () => {
   timer = setTimeout(refresh, SETTLE_MS);
 });
 
+// The ask forms, and the field each one sends: Done with an optional note, or a reply that leaves the ask open.
+const ASK_FORMS = { "ask-done": { verb: "done", field: "note" }, "ask-reply-form": { verb: "reply", field: "body" } };
+
 document.addEventListener("submit", async (event) => {
-  const form = event.target.closest("form.ask-done");
+  const form = event.target.closest("form.ask-done, form.ask-reply-form");
   if (!form) return;
   event.preventDefault();
+  const { verb, field } = ASK_FORMS[[...form.classList].find((c) => c in ASK_FORMS)];
   const button = form.querySelector("button");
   const fail = (message) => {
     button.disabled = false;
-    let error = form.querySelector(".ask-error");
+    let error = form.nextElementSibling?.classList.contains("ask-error") ? form.nextElementSibling : null;
     if (!error) {
       error = document.createElement("p");
       error.className = "ask-error";
@@ -80,14 +84,23 @@ document.addEventListener("submit", async (event) => {
   button.disabled = true;
   let res;
   try {
-    res = await fetch(`/api/asks/${form.dataset.ask}/done`, {
+    res = await fetch(`/api/asks/${form.dataset.ask}/${verb}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ note: form.elements.note.value }),
+      body: JSON.stringify({ [field]: form.elements[field].value }),
     });
   } catch {
-    return fail("Couldn't reach galley. Is it running? Try Done again.");
+    return fail("Couldn't reach galley. Is it running? Try again.");
   }
-  if (!res.ok) return fail((await res.json().catch(() => null))?.error ?? `Done failed: ${res.status}`);
+  if (!res.ok) return fail((await res.json().catch(() => null))?.error ?? `That failed: ${res.status}`);
+  // Sent, so the field is cleared before the refresh, which would otherwise wait for the human to stop "typing".
+  form.elements[field].value = "";
   refresh();
+});
+
+// Esc closes a card's drawer, as its × does.
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || event.target.closest?.("input, textarea")) return;
+  const close = document.querySelector(".drawer-close");
+  if (close) location.href = close.href;
 });

@@ -158,3 +158,17 @@ test("a board started or replaced from JSON without a repo takes origin's, and k
   assert.equal(board("s1", "put", "--from", json).status, 0);
   assert.equal(board("s1", "repo").out, "https://github.com/acme/widgets\n", "put without a repo keeps the board's");
 });
+
+test("the owner answers the human on the same ask with reply, which then waits on the human again", async () => {
+  const { home, board } = setup();
+  board("s1", "init");
+  board("s1", "add", "--title", "Send the correction");
+  const id = Number(/#(\d+)\)/.exec(board("s1", "ask", "1", "send the correction").out)[1]);
+  const store = await openBoardStore(home);
+  store.reply(id, { name: "adam", kind: "human" }, "which chat?");
+  assert.match(board("s1", "reply", String(id), "the one from this morning").out, /Replied on #\d+\. It waits on the human again\./);
+  assert.deepEqual([store.asks(store.projects()[0].key)[0].waitingOn, store.asks(store.projects()[0].key)[0].messages.length], ["human", 3]);
+  assert.equal(board("s2", "reply", String(id), "me too").status, 1, "only the owner");
+  assert.equal(board("s1", "reply", "999", "x").status, 1);
+  store.close();
+});

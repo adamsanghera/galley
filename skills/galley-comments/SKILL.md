@@ -110,6 +110,10 @@ End every turn with one of these:
    `galley board ask <card> "<what to do, verb first>" --wait`. When it
    isn't on the board yet, add the card first.
 
+When `galley board wait` wakes with an ask still open, the human replied
+instead of pressing Done: they asked you something. Answer on the same ask
+with `galley board reply <ask> "<answer>"`, then wait again.
+
 Never end a turn by simply stopping: the home page shows that session in
 red, since nothing tells the human it needs them. An ask names a card and a
 concrete action ("merge #816 once CI is green"); "anything else?" is not

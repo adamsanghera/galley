@@ -147,7 +147,7 @@ test("Done that can't reach galley, or that galley refuses, says why under the a
         await new Promise((r) => setTimeout(r, 100));
         return { error: document.querySelector(".ask-error")?.textContent, disabled: document.querySelector("form.ask-done button").disabled };
       }, respond);
-    assert.deepEqual(await pressWith("unreachable"), { error: "Couldn't reach galley. Is it running? Try Done again.", disabled: false });
+    assert.deepEqual(await pressWith("unreachable"), { error: "Couldn't reach galley. Is it running? Try again.", disabled: false });
     assert.deepEqual(await pressWith("refused"), { error: "No thread #1.", disabled: false });
   } finally {
     started.server.closeAllConnections();
@@ -175,6 +175,31 @@ test("groups start folded, and one opened on the home page stays open when the p
     await page.waitFor(() => document.querySelector('details[data-fold="waiting:plan"]'), { what: "the group" });
     assert.equal(await open(), true, "and on the next visit");
     await page.eval(() => localStorage.removeItem("galley.board.opened"));
+  } finally {
+    started.server.closeAllConnections();
+    started.server.close();
+  }
+});
+
+test("a card's drawer sends a reply from its box, and Esc goes back to the board", options, async () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "galley-drawer-page-"));
+  const boards = await openBoardStore(home);
+  const author = { name: "agent s1", kind: "agent", session: "s1" };
+  const { key } = boards.init({ worktree: home, feat: "plan", board: REFERENCE, author });
+  boards.ask(key, "2a", "patch the state by hand", author);
+  const started = await startServer({ home, port: 0, store: await openStore(home), boards });
+  try {
+    const page = await (await chrome()).open(`${started.origin}/p/plan/card/2a`);
+    await page.eval(() => {
+      const form = document.querySelector(".drawer form.ask-reply-form");
+      form.elements.body.value = "which state?";
+      form.requestSubmit();
+    });
+    await until(() => boards.asks(key)[0].answer === "which state?", { what: "the reply to land" });
+    await until(() => page.eval(() => document.querySelector(".drawer .ask-reply")?.textContent.includes("which state?")), { what: "the drawer to show it" });
+    await page.eval(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    await until(() => page.eval(() => location.pathname === "/p/plan/" && !document.querySelector(".drawer")), { what: "Esc to close the drawer" });
+    assert.deepEqual(page.errors, []);
   } finally {
     started.server.closeAllConnections();
     started.server.close();
