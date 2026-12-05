@@ -281,7 +281,7 @@ test("the home page lists projects first, then what waits on you grouped by proj
   try {
     const main = await (await fetch(`${started.origin}/?main`)).text();
     assert.ok(main.indexOf("<h2>Projects</h2>") < main.indexOf("<h2>Waiting on you"), "projects come first");
-    const groups = [...main.matchAll(/<details class="waiting-group" open data-fold="waiting:\w+"><summary><h3><a href="\/p\/(\w+)\/">\w+<\/a> <span class="count">(\d+)<\/span><\/h3><\/summary>([\s\S]*?)<\/ol><\/details>/g)].map((m) => [m[1], Number(m[2]), [...m[3].matchAll(/<span class="kind">(\w+)<\/span>/g)].map((k) => k[1])]);
+    const groups = [...main.matchAll(/<details class="waiting-group" data-fold="waiting:\w+"><summary><h3><a href="\/p\/(\w+)\/">\w+<\/a> <span class="count">(\d+)<\/span><\/h3><\/summary>([\s\S]*?)<\/ol><\/details>/g)].map((m) => [m[1], Number(m[2]), [...m[3].matchAll(/<span class="kind">(\w+)<\/span>/g)].map((k) => k[1])]);
     assert.deepEqual(groups, [
       ["side", 2, ["allow", "ask"]],
       ["plan", 3, ["ask", "review", "doc"]],

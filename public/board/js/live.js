@@ -2,8 +2,8 @@
  * Keeps a board page or the home page current: when the store changes (a
  * board written, a comment made), fetches the page's <main> again and swaps
  * it in. It also sends an ask's Done form, which a plain form can't: writes
- * are JSON from galley's own page. And it keeps folded what the human
- * folded (<details data-fold>), across these swaps and across visits.
+ * are JSON from galley's own page. And it keeps open what the human opened
+ * (<details data-fold>, which start folded), across these swaps and visits.
  * Everything else on these pages is links.
  */
 const SETTLE_MS = 150;
@@ -12,12 +12,12 @@ const RETRY_MS = 1000;
 
 let timer = null;
 
-const FOLDED_KEY = "galley.board.folded";
-const folded = new Set(JSON.parse(localStorage.getItem(FOLDED_KEY) ?? "[]"));
+const OPENED_KEY = "galley.board.opened";
+const opened = new Set(JSON.parse(localStorage.getItem(OPENED_KEY) ?? "[]"));
 
-/** Folds what the human folded before; anything new starts open. */
+/** Opens what the human opened before; anything new starts folded. */
 function restoreFolds() {
-  for (const details of document.querySelectorAll("details[data-fold]")) details.open = !folded.has(details.dataset.fold);
+  for (const details of document.querySelectorAll("details[data-fold]")) details.open = opened.has(details.dataset.fold);
 }
 
 document.addEventListener(
@@ -25,9 +25,9 @@ document.addEventListener(
   (event) => {
     const key = event.target.dataset?.fold;
     if (!key) return;
-    if (event.target.open) folded.delete(key);
-    else folded.add(key);
-    localStorage.setItem(FOLDED_KEY, JSON.stringify([...folded]));
+    if (event.target.open) opened.add(key);
+    else opened.delete(key);
+    localStorage.setItem(OPENED_KEY, JSON.stringify([...opened]));
   },
   // toggle doesn't bubble, so it's heard on its way down.
   true,
