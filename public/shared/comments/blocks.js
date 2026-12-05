@@ -11,7 +11,7 @@
  */
 import { findQuote } from "../lib/quote.js";
 
-const MARKS = ["open", "turn", "suggested", "pending"];
+const MARKS = ["open", "turn", "answered", "suggested", "pending"];
 
 /**
  * Block anchoring inside the element `root()` returns. `decorations` is a

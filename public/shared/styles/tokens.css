@@ -82,11 +82,14 @@
   --state-suggested: var(--success);
   --state-outdated: var(--warning);
   --state-turn: var(--accent);
+  /* An answer to the human's own comment, told apart from an agent asking for attention (--state-turn). */
+  --state-answered: rgb(0, 120, 118);
   --state-draft: var(--text-faint);
   --on-state-open: rgb(255, 255, 255);
   --on-state-suggested: rgb(255, 255, 255);
   --on-state-outdated: rgb(255, 255, 255);
   --on-state-turn: var(--on-accent);
+  --on-state-answered: rgb(255, 255, 255);
 
   --text-2xs: 10px;
   --text-xs: 11px;
@@ -142,6 +145,8 @@
   --danger: rgb(217, 108, 108);
   --state-open: rgb(240, 124, 0);
   --on-state-open: rgb(30, 30, 32);
+  --state-answered: rgb(64, 196, 188);
+  --on-state-answered: rgb(30, 30, 32);
   --on-state-suggested: rgb(30, 30, 32);
   --on-state-outdated: rgb(30, 30, 32);
   --code-bg: rgba(223, 223, 255, 0.06);

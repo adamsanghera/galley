@@ -102,9 +102,13 @@ test("an outdated card links to the version it was made on", () => {
   assert.match(threadCard(t, { docPath: "notes/plan.md" }), /href="\/docs\/view\/notes\/plan.md\?v=3"/);
 });
 
-test("an open thread the agent answered says it is the human's turn", () => {
-  assert.match(threadCard(thread({ waitingOn: "human" }), { docPath: "plan.md" }), /class="chip chip-turn"[^>]*>Your turn</);
-  assert.match(threadCard(thread({ waitingOn: "human" }), { docPath: "plan.md" }), /data-turn="human"/);
+test("an open thread waiting on the human says Answered when it was the human's, and Your turn when an agent started it", () => {
+  const answered = threadCard(thread({ waitingOn: "human", messages: [message(), message({ authorKind: "agent", author: "agent" })] }), { docPath: "plan.md" });
+  assert.match(answered, /class="chip chip-answered"[^>]*>Answered</);
+  assert.match(answered, /data-turn="human" data-started="human"/);
+  const asked = threadCard(thread({ waitingOn: "human", messages: [message({ authorKind: "agent", author: "agent" })] }), { docPath: "plan.md" });
+  assert.match(asked, /class="chip chip-turn"[^>]*>Your turn</);
+  assert.match(asked, /data-started="agent"/);
   assert.doesNotMatch(threadCard(thread({ waitingOn: "agent" }), { docPath: "plan.md" }), /Your turn/);
   assert.doesNotMatch(threadCard(thread({ status: "suggested", waitingOn: "human" }), { docPath: "plan.md" }), /Your turn/);
 });

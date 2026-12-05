@@ -255,7 +255,7 @@ test("an agent's reply shows up live, and one click on a closed card's Resolve c
   agentStore.reply(id, "To reuse compute().", { name: "agent", kind: "agent" });
   agentStore.close();
   await page.waitFor(() => document.querySelector("#rail .thread")?.innerText.includes("To reuse compute()"), { what: "the agent's reply" });
-  assert.deepEqual(await page.eval(markedRows), ["11:turn"]);
+  assert.deepEqual(await page.eval(markedRows), ["11:answered"], "the human's comment, answered");
   await openCard(page);
   await page.eval(() => document.querySelector("#rail textarea.reply").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
   assert.equal(await page.eval(() => document.querySelector("#rail .thread.expanded")), null, "Escape closes the card");

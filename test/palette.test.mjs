@@ -33,6 +33,7 @@ const TEXT_COLORS = {
   "--state-suggested": "--success-soft",
   "--state-outdated": "--warning-soft",
   "--state-turn": "--accent-soft",
+  "--state-answered": null,
 };
 // Fills that carry text, and that text.
 const FILLS = {
@@ -41,6 +42,7 @@ const FILLS = {
   "--state-suggested": "--on-state-suggested",
   "--state-outdated": "--on-state-outdated",
   "--state-turn": "--on-state-turn",
+  "--state-answered": "--on-state-answered",
 };
 
 /** The custom properties declared in the block that `selector` opens, by name. */

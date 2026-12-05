@@ -374,6 +374,7 @@ h1 .badge-merged { vertical-align: middle; font-size: var(--text-sm); }
 .thread[data-status="open"] { border-left: 3px solid var(--state-open); }
 .thread[data-status="suggested"] { border-left: 3px solid var(--state-suggested); }
 .thread[data-status="open"][data-turn="human"] { border-left: 3px solid var(--state-turn); }
+.thread[data-status="open"][data-turn="human"][data-started="human"] { border-left-color: var(--state-answered); }
 /* A draft: the gray its lines are marked with, over a faint wash, until the batch is sent. */
 .thread[data-pending="true"] { border-left: 3px solid var(--text-faint); background-image: linear-gradient(var(--bg-soft), var(--bg-soft)); }
 .thread[data-status="resolved"] { opacity: 0.75; }
@@ -397,6 +398,7 @@ h1 .badge-merged { vertical-align: middle; font-size: var(--text-sm); }
 .thread-where { font-family: var(--mono); font-size: var(--text-sm); color: var(--text-soft); }
 .chip-suggested { color: var(--state-suggested); }
 .chip-turn { color: var(--state-turn); }
+.chip-answered { color: var(--state-answered); }
 .chip-outdated { color: var(--state-outdated); }
 .thread-excerpt { margin: 0 0 8px; padding: 4px 8px; border-left: 2px solid var(--state-open); background: var(--code-bg); font: var(--text-sm) / 1.5 var(--code-font); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 7.5em; overflow: hidden; }
 .now-reads { margin: 0 0 8px; font-size: var(--text-sm); color: var(--text-soft); overflow-wrap: anywhere; }
@@ -533,6 +535,7 @@ h1 .badge-merged { vertical-align: middle; font-size: var(--text-sm); }
 /* Spelled out because ::highlight() cannot reliably read custom properties: each is its --state-* token's hue (public/shared/styles/tokens.css). */
 ::highlight(dv-description-open) { background-color: rgba(240, 124, 0, 0.2); }
 ::highlight(dv-description-turn) { background-color: rgba(53, 101, 226, 0.18); }
+::highlight(dv-description-answered) { background-color: rgba(0, 150, 146, 0.2); }
 ::highlight(dv-description-suggested) { background-color: rgba(58, 154, 67, 0.2); }
 ::highlight(dv-description-pending) { background-color: rgba(152, 152, 164, 0.24); }
 ::highlight(dv-description-active) { background-color: rgba(240, 124, 0, 0.34); }

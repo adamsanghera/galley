@@ -31,6 +31,7 @@ code[data-unified] [data-selected-line],
 [data-dv-comment] { box-shadow: inset 3px 0 0 var(--dv-mark); cursor: pointer; }
 [data-dv-comment="open"] { --dv-mark: var(--state-open); --dv-tint: color-mix(in srgb, var(--state-open) 12%, transparent); --dv-tint-active: color-mix(in srgb, var(--state-open) 26%, transparent); }
 [data-dv-comment="turn"] { --dv-mark: var(--state-turn); --dv-tint: color-mix(in srgb, var(--state-turn) 10%, transparent); --dv-tint-active: color-mix(in srgb, var(--state-turn) 24%, transparent); }
+[data-dv-comment="answered"] { --dv-mark: var(--state-answered); --dv-tint: color-mix(in srgb, var(--state-answered) 12%, transparent); --dv-tint-active: color-mix(in srgb, var(--state-answered) 26%, transparent); }
 [data-dv-comment="suggested"] { --dv-mark: var(--state-suggested); --dv-tint: color-mix(in srgb, var(--state-suggested) 12%, transparent); --dv-tint-active: color-mix(in srgb, var(--state-suggested) 26%, transparent); }
 [data-dv-comment="pending"] { --dv-mark: var(--state-draft); --dv-tint: color-mix(in srgb, var(--state-draft) 14%, transparent); --dv-tint-active: color-mix(in srgb, var(--state-draft) 30%, transparent); }
 [data-dv-active] { --dv-tint: var(--dv-tint-active); box-shadow: inset 4px 0 0 var(--dv-mark); }

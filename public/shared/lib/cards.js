@@ -23,7 +23,11 @@ function threadChips(t) {
   const chips = [];
   if (t.pending) chips.push('<span class="chip chip-pending" title="In your batch. Agents see it after you send.">Pending</span>');
   if (t.status === "suggested") chips.push('<span class="chip chip-suggested">Agent suggests resolving</span>');
-  if (t.status === "open" && t.waitingOn === "human") chips.push('<span class="chip chip-turn" title="The agent answered. This waits on you.">Your turn</span>');
+  if (t.status === "open" && t.waitingOn === "human") {
+    // Started by the human, the agent's message is an answer; started by an agent, it asks for the human's attention.
+    if (t.messages?.[0]?.authorKind === "human") chips.push('<span class="chip chip-answered" title="The agent answered your comment. This waits on you.">Answered</span>');
+    else chips.push('<span class="chip chip-turn" title="An agent asks for your attention. This waits on you.">Your turn</span>');
+  }
   if (t.status === "resolved") chips.push('<span class="chip">Resolved</span>');
   const { versionOf: of = "", noun, plural } = anchorText(t);
   const has = plural ? "have" : "has";
@@ -95,7 +99,7 @@ export function threadCard(t, { expanded = false, batching = false, listed = fal
   const label = listed ? anchorLabel(t) : null;
   const where = label ? `<span class="thread-where">${escapeHtml(label)}</span>` : "";
   const nowReads = t.state === "outdated" ? anchorText(t).nowReads(t, { docPath }) : "";
-  return `<section class="thread${expanded ? " expanded" : ""}" data-thread="${t.id}" data-status="${t.status}" data-pending="${t.pending}" data-turn="${t.waitingOn ?? ""}">
+  return `<section class="thread${expanded ? " expanded" : ""}" data-thread="${t.id}" data-status="${t.status}" data-pending="${t.pending}" data-turn="${t.waitingOn ?? ""}" data-started="${t.messages?.[0]?.authorKind ?? ""}">
     <header class="thread-head"><span class="thread-tags"><span class="thread-id">#${t.id}</span>${where}${threadChips(t)}</span><span class="thread-head-end">${resolveButton(t)}${threadMenu()}</span></header>
     ${excerpt(t, listed)}
     ${nowReads}

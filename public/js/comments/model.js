@@ -13,9 +13,14 @@ export function placedThreads() {
   return state.comments.threads.filter((t) => t.status !== "resolved" && t.state !== "outdated");
 }
 
-/** How a thread's mark is tinted: pending, suggested, waiting on the human ("turn"), or open. */
+/**
+ * How a thread's mark is tinted: pending, suggested, waiting on the human
+ * (an agent's own thread asking for attention is "turn"; one the human
+ * started, now answered, is "answered"), or open.
+ */
 export function markOf(t) {
   if (t.pending) return "pending";
   if (t.status === "suggested") return "suggested";
-  return t.waitingOn === "human" ? "turn" : "open";
+  if (t.waitingOn !== "human") return "open";
+  return t.messages?.[0]?.authorKind === "human" ? "answered" : "turn";
 }
