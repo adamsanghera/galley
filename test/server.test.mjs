@@ -514,3 +514,14 @@ test("a worktree with a page's live-reload stream open stays open past the idle 
   await until(async () => (await health()).length === 0, { what: "the worktree to close once the stream did" });
   assert.equal((await fetch(`${started.origin}/w/%E0%A4%A/view`)).status, 404, "a malformed name is no worktree");
 });
+
+test("the server answers to galley.localhost, with its port or (for a forward from port 80) without, and still refuses other names", async () => {
+  const repo = stackRepo();
+  const { port, base } = await serve(repo);
+  const status = (host) =>
+    new Promise((resolve) => http.get({ host: "127.0.0.1", port, path: `${base}/api/info`, headers: { host } }, (res) => (res.resume(), resolve(res.statusCode))));
+  assert.equal(await status(`galley.localhost:${port}`), 200);
+  assert.equal(await status("galley.localhost"), 200);
+  assert.equal(await status(`evil.example:${port}`), 403);
+  assert.equal(await status(`other.localhost:${port}`), 403, "only galley's own name");
+});
