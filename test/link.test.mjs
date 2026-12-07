@@ -32,6 +32,7 @@ function setup() {
   return { repo, home, galley };
 }
 
+
 async function diffThread({ repo, home }) {
   const opened = await openRepo(repo.dir);
   const entry = (await loadStack(opened, { entry: "feat/a" })).entries.find((e) => e.id === "feat/a");
@@ -81,7 +82,7 @@ test("galley link says when galley isn't running, refuses what isn't there, and 
   galley("board", "init");
   const idle = galley("link");
   assert.equal(idle.status, 0);
-  assert.match(idle.out, /^http:\/\/127\.0\.0\.1:4600\/p\/plan\/$/);
+  assert.match(idle.out, /^http:\/\/galley\.localhost:4600\/p\/plan\/$/);
   assert.match(idle.err, /galley isn't running/);
   assert.equal(galley("link", "--card", "99").status, 1);
   assert.equal(galley("link", "--thread", "99999").status, 1);
@@ -105,4 +106,17 @@ test("/t/<id> redirects to the page a thread sits on", async () => {
     started.server.closeAllConnections();
     started.server.close();
   }
+});
+
+test("links go where the running server says browsers reach it, and GALLEY_ORIGIN chooses that", () => {
+  const { repo, home, galley } = setup();
+  galley("board", "init");
+  const unregister = register(home, { port: 4615, origin: "http://galley.localhost", root: null, view: "galley" });
+  try {
+    assert.equal(galley("link").out, "http://galley.localhost/p/plan/", "behind a forward from port 80, no port");
+  } finally {
+    unregister();
+  }
+  const res = spawnSync(process.execPath, ["--disable-warning=ExperimentalWarning", BIN, "link"], { cwd: repo.dir, env: { ...process.env, GALLEY_HOME: home, GALLEY_ORIGIN: "http://galley.localhost/" }, encoding: "utf8" });
+  assert.equal(res.stdout.trim(), "http://galley.localhost/p/plan/", "with no server running, GALLEY_ORIGIN still decides, trailing slash and all");
 });

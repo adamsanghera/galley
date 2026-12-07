@@ -208,7 +208,7 @@ The stack can carry one too, linked with `galley describe --stack <file>` from a
 
 ### One server
 
-Every worktree's pages are served by one process, on port 4600 by default (`GALLEY_PORT` changes it). A worktree sits under `/w/<name>/`, its repo's folder name with `~<folder>` added for a linked worktree, like `shop~fix-login`. Commands that hand out links (`galley`, `galley review`, `galley docs`) record the worktree in `~/.galley/worktrees/` and link into the server when it runs, or start it when it doesn't. The server opens a worktree on its first request and stops watching it after 30 minutes nobody asks for it. `/` lists the worktrees, and `/api/health` the ones open.
+Every worktree's pages are served by one process, on port 4600 by default (`GALLEY_PORT` changes it). A worktree sits under `/w/<name>/`, its repo's folder name with `~<folder>` added for a linked worktree, like `shop~fix-login`. Commands that hand out links (`galley`, `galley review`, `galley docs`) record the worktree in `~/.galley/worktrees/` and link into the server when it runs, or start it when it doesn't. The server opens a worktree on its first request and stops watching it after 30 minutes nobody asks for it. `/` lists the worktrees, and `/api/health` the ones open. The links galley prints go to `http://galley.localhost:4600`, a name every browser sends to this machine; set `GALLEY_ORIGIN` where the server runs (say, in its launch agent) when browsers reach it some other way, like `http://galley.localhost` behind a forward from port 80.
 
 ### Finding the stack
 

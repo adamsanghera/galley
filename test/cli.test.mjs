@@ -407,12 +407,12 @@ test("a second galley prints its worktree's link on the running server instead o
   viewer.stdout.on("data", (chunk) => (out += chunk));
   await until(() => out.includes("http://"), { what: "the first viewer's link" });
   const base = `/w/${encodeURIComponent(path.basename(ctx.repo.dir))}`;
-  assert.ok(out.includes(`http://127.0.0.1:4960${base}/view?branch=feat%2Fa`), out);
+  assert.ok(out.includes(`http://galley.localhost:4960${base}/view?branch=feat%2Fa`), out);
 
   const second = spawnSync(process.execPath, ["--disable-warning=ExperimentalWarning", BIN, "--no-open", "-b", "feat/b"], { cwd: ctx.repo.dir, env, encoding: "utf8" });
   assert.equal(second.status, 0, second.stderr);
   const link = second.stdout.match(/http:\S+/)?.[0];
-  assert.equal(link, `http://127.0.0.1:4960${base}/view?branch=feat%2Fb`, "the running viewer's base comes from its announcement");
+  assert.equal(link, `http://galley.localhost:4960${base}/view?branch=feat%2Fb`, "the running server's origin comes from its announcement");
   assert.match(second.stdout, /already running/);
   assert.equal((await fetch(link)).status, 200);
 });

@@ -122,7 +122,11 @@ context, and the human reads them right above the ask.
 
 ## Links
 
-Never build a URL. `galley link` prints one: the board with no arguments,
+Never build a URL, and never rewrite one galley printed: hand the human
+each link exactly as it comes out of a galley command. galley prints links
+at the address the human's browser reaches it (`http://galley.localhost:4600`
+by default, or whatever the server was set to with GALLEY_ORIGIN), and a
+hand-built `127.0.0.1` link may not open. `galley link` prints one: the board with no arguments,
 `--card 6a`, `--branch <b>`, `--doc <path>`, or `--thread <id>` for any
 thread on a diff, a description or a doc. Give the human a link with every
 ask. To point at lines, start a thread on them (`galley comments add`) and
