@@ -26,6 +26,7 @@ import { markFileInView, renderStack, renderTree, toggleDir, toggleFilesPanel, t
 import { $, getJson, root, state, toast } from "./state.js";
 import { applyTheme, cycleTheme, PREFERS_DARK } from "./theme.js";
 import { BASE } from "../shared/lib/base.js";
+import { visibleStream } from "../shared/lib/live-stream.js";
 
 /* Location */
 
@@ -213,19 +214,24 @@ async function refresh() {
 
 function connectLive() {
   const live = $("#live");
-  const events = new EventSource(`${BASE}/api/events`);
-  events.onopen = () => {
-    live.dataset.state = "on";
-    live.title = "Live reload: connected";
-  };
-  events.onerror = () => {
-    live.dataset.state = "off";
-    live.title = "Live reload: reconnecting";
-  };
-  events.addEventListener("change", refresh);
+  // Both streams close while the tab is hidden (public/shared/lib/live-stream.js), and catch up once it shows again.
+  visibleStream(
+    `${BASE}/api/events`,
+    (events) => {
+      events.onopen = () => {
+        live.dataset.state = "on";
+        live.title = "Live reload: connected";
+      };
+      events.onerror = () => {
+        live.dataset.state = "off";
+        live.title = "Live reload: reconnecting";
+      };
+      events.addEventListener("change", refresh);
+    },
+    { resume: refresh },
+  );
   if (state.comments.enabled) {
-    const store = new EventSource(`${BASE}/api/store-events`);
-    store.addEventListener("change", async () => {
+    const storeChanged = async () => {
       try {
         if (state.overview && !composerOpen()) await loadOverview();
         if (!composerOpen()) await loadDescription();
@@ -234,7 +240,8 @@ function connectLive() {
       } catch {
         // The server may be restarting; the next change retries.
       }
-    });
+    };
+    visibleStream(`${BASE}/api/store-events`, (store) => store.addEventListener("change", storeChanged), { resume: storeChanged });
   }
 }
 

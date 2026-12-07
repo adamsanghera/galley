@@ -7,6 +7,7 @@ import { expandAncestors, refreshTree, renderTree, revealActiveFile } from "./si
 import { state } from "./state.js";
 import { layoutTables, scheduleTableLayout } from "./tables.js";
 import { BASE } from "../../shared/lib/base.js";
+import { visibleStream } from "../../shared/lib/live-stream.js";
 
 const COPY_ICON = '<svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>';
 
@@ -231,22 +232,35 @@ function watch(rel) {
   state.events?.source.close();
   const live = $("#live");
   live.classList.remove("on");
-  const source = new EventSource(`${BASE}/docs/api/events?path=${encodeURIComponent(rel)}`);
-  source.onopen = () => {
-    live.classList.add("on");
-    if (!reloadWaiting) live.title = LIVE_ON;
-  };
-  source.onerror = () => {
-    live.classList.remove("on");
-    live.title = "Live reload: reconnecting";
-  };
-  source.addEventListener("change", () => {
+  const docChanged = () => {
     if (docHooks.holdReload()) setReloadWaiting(true);
     else reloadDoc();
-  });
-  source.addEventListener("comments", () => {
+  };
+  const commentsChanged = () => {
     docHooks.commentsChanged();
     refreshTree();
-  });
+  };
+  // Closed while the tab is hidden (public/shared/lib/live-stream.js); shown again, it catches up on both.
+  const source = visibleStream(
+    `${BASE}/docs/api/events?path=${encodeURIComponent(rel)}`,
+    (events) => {
+      events.onopen = () => {
+        live.classList.add("on");
+        if (!reloadWaiting) live.title = LIVE_ON;
+      };
+      events.onerror = () => {
+        live.classList.remove("on");
+        live.title = "Live reload: reconnecting";
+      };
+      events.addEventListener("change", docChanged);
+      events.addEventListener("comments", commentsChanged);
+    },
+    {
+      resume: () => {
+        docChanged();
+        commentsChanged();
+      },
+    },
+  );
   state.events = { rel, source };
 }

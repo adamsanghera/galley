@@ -73,7 +73,7 @@ test("the server's root is the home page, and each project's board is at /p/<nam
     const get = (p) => fetch(`${started.origin}${p}`);
     const root = await get("/");
     assert.match(await root.text(), /<a class="project-name" href="\/p\/plan\/">The plan<\/a>/);
-    assert.match(root.headers.get("content-security-policy"), /script-src http:\/\/127\.0\.0\.1:\d+\/static\/board\/js\/;/);
+    assert.match(root.headers.get("content-security-policy"), /script-src http:\/\/127\.0\.0\.1:\d+\/static\/board\/js\/ http:\/\/127\.0\.0\.1:\d+\/static\/shared\/;/);
     const board = await (await get("/p/plan/")).text();
     assert.match(board, /^<!doctype html>/);
     assert.match(board, /href="\/p\/plan\/card\/6a"/);

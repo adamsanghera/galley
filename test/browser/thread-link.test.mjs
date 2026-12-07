@@ -47,3 +47,37 @@ test("a link to a thread opens the page on it, in the stack and in the docs, and
   assert.equal(await page.eval(() => location.search), "");
   assert.deepEqual(page.errors, []);
 });
+
+test("a hidden stack page lets go of both its live-reload streams, and opens them again when shown", options, async () => {
+  const repo = makeRepo();
+  repo.git("checkout", "-q", "-b", "feat/a");
+  repo.commit("a", { "src/app.js": "const a = 1;\n" });
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "galley-hidden-stack-"));
+  await ensureVendorBundle();
+  const started = await startServer({ dir: repo.dir, home, port: 0, store: await openStore(home) });
+  servers.push(started);
+  let streams = 0;
+  started.server.on("request", (req, res) => {
+    if (!/\/api\/(store-)?events$/.test(req.url)) return;
+    streams++;
+    res.on("close", () => streams--);
+  });
+  const page = await (await chrome()).open(`${started.url}view`);
+  await page.waitFor(() => document.querySelector("#live")?.dataset.state === "on", { what: "live reload to connect" });
+  const settle = async (n, what) => {
+    const deadline = Date.now() + 5000;
+    while (streams !== n && Date.now() < deadline) await new Promise((r) => setTimeout(r, 50));
+    assert.equal(streams, n, what);
+  };
+  await settle(2, "a file stream and a comment stream");
+  const setVisibility = (state) =>
+    page.eval((state) => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => state });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, state);
+  await setVisibility("hidden");
+  await settle(0, "hidden, it holds none");
+  await setVisibility("visible");
+  await settle(2, "shown, both open again");
+  assert.deepEqual(page.errors, []);
+});

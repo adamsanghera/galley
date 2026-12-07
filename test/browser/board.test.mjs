@@ -12,6 +12,13 @@ import { openStore } from "../../lib/store.mjs";
 import { chromeMissing, sharedChrome, until } from "../helpers/browser.mjs";
 
 const chrome = sharedChrome();
+
+/** Opens a galley page and waits until its live-reload stream has connected and caught up, so a test's writes are heard. */
+async function openLive(url) {
+  const page = await (await chrome()).open(url);
+  await page.waitFor(() => document.body.dataset.live === "on", { what: "the page's live stream to connect" });
+  return page;
+}
 const options = { skip: chromeMissing };
 const FIXTURES = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "fixtures");
 const REFERENCE = JSON.parse(fs.readFileSync(path.join(FIXTURES, "board-reference.json"), "utf8"));
@@ -35,7 +42,7 @@ test("a board page traces a card's chain from a link, and follows the board as i
   const { key } = boards.init({ worktree: home, feat: "plan", board: REFERENCE, author });
   const started = await startServer({ home, port: 0, store: await openStore(home), boards });
   try {
-    const page = await (await chrome()).open(`${started.origin}/p/plan/`);
+    const page = await openLive(`${started.origin}/p/plan/`);
     await page.eval(() => document.querySelector('a.node[href$="/card/2a"]').dispatchEvent(new MouseEvent("click", { bubbles: true })));
     await until(() => page.eval(() => location.pathname === "/p/plan/card/2a"), { what: "the card's page" });
     const traced = await page.eval(() => ({ selected: document.querySelector(".node.sel title").textContent.split("\n")[0], dim: [...document.querySelectorAll(".node.dim title")].map((t) => t.textContent.split(".")[0]).sort() }));
@@ -61,7 +68,7 @@ test("Done on an ask's card answers it with the note, and the card lets go of it
   const id = boards.ask(key, "2a", "patch the state by hand", author);
   const started = await startServer({ home, port: 0, store: await openStore(home), boards });
   try {
-    const page = await (await chrome()).open(`${started.origin}/p/plan/card/2a`);
+    const page = await openLive(`${started.origin}/p/plan/card/2a`);
     assert.equal(await page.eval(() => document.querySelectorAll("circle.ask-dot").length), 1);
     await page.eval(() => {
       const form = document.querySelector("form.ask-done");
@@ -87,7 +94,7 @@ test("a note being typed into an ask survives the board changing under it", opti
   boards.ask(key, "2a", "patch the state by hand", author);
   const started = await startServer({ home, port: 0, store: await openStore(home), boards });
   try {
-    const page = await (await chrome()).open(`${started.origin}/p/plan/`);
+    const page = await openLive(`${started.origin}/p/plan/`);
     await page.eval(() => {
       const input = document.querySelector("form.ask-done input");
       input.focus();
@@ -139,7 +146,7 @@ test("Done that can't reach galley, or that galley refuses, says why under the a
   boards.ask(key, "2a", "patch the state by hand", author);
   const started = await startServer({ home, port: 0, store: await openStore(home), boards });
   try {
-    const page = await (await chrome()).open(`${started.origin}/p/plan/`);
+    const page = await openLive(`${started.origin}/p/plan/`);
     const pressWith = (respond) =>
       page.eval(async (respond) => {
         window.fetch = async () => (respond === "unreachable" ? Promise.reject(new TypeError("Failed to fetch")) : new Response(JSON.stringify({ error: "No thread #1." }), { status: 400 }));
@@ -163,7 +170,7 @@ test("groups start folded, and one opened on the home page stays open when the p
   boards.ask(key, "2a", "patch the state by hand", author);
   const started = await startServer({ home, port: 0, store: await openStore(home), boards });
   try {
-    const page = await (await chrome()).open(`${started.origin}/`);
+    const page = await openLive(`${started.origin}/`);
     const open = () => page.eval(() => document.querySelector('details[data-fold="waiting:plan"]').open);
     assert.equal(await open(), false, "folded to start with");
     await page.eval(() => document.querySelector('details[data-fold="waiting:plan"] > summary').click());
@@ -189,7 +196,7 @@ test("a card's drawer sends a reply from its box, and Esc goes back to the board
   boards.ask(key, "2a", "patch the state by hand", author);
   const started = await startServer({ home, port: 0, store: await openStore(home), boards });
   try {
-    const page = await (await chrome()).open(`${started.origin}/p/plan/card/2a`);
+    const page = await openLive(`${started.origin}/p/plan/card/2a`);
     await page.eval(() => {
       const form = document.querySelector(".drawer form.ask-reply-form");
       form.elements.body.value = "which state?";
@@ -199,6 +206,42 @@ test("a card's drawer sends a reply from its box, and Esc goes back to the board
     await until(() => page.eval(() => document.querySelector(".drawer .ask-reply")?.textContent.includes("which state?")), { what: "the drawer to show it" });
     await page.eval(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
     await until(() => page.eval(() => location.pathname === "/p/plan/" && !document.querySelector(".drawer")), { what: "Esc to close the drawer" });
+    assert.deepEqual(page.errors, []);
+  } finally {
+    started.server.closeAllConnections();
+    started.server.close();
+  }
+});
+
+test("a hidden tab lets go of its live-reload stream, and catches up when it's shown again", options, async () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "galley-hidden-tab-"));
+  const boards = await openBoardStore(home);
+  const author = { name: "agent s1", kind: "agent", session: "s1" };
+  const { key } = boards.init({ worktree: home, feat: "plan", board: REFERENCE, author });
+  const started = await startServer({ home, port: 0, store: await openStore(home), boards });
+  let streams = 0;
+  started.server.on("request", (req, res) => {
+    if (req.url !== "/api/store-events") return;
+    streams++;
+    res.on("close", () => streams--);
+  });
+  try {
+    const page = await openLive(`${started.origin}/p/plan/`);
+    await until(() => streams === 1, { what: "the page's stream to open" });
+    // Headless Chrome has no tabs to switch, so the page is told it was hidden, as a browser tells it.
+    const setVisibility = (state) =>
+      page.eval((state) => {
+        Object.defineProperty(document, "visibilityState", { configurable: true, get: () => state });
+        document.dispatchEvent(new Event("visibilitychange"));
+      }, state);
+    await setVisibility("hidden");
+    await until(() => streams === 0, { what: "the hidden tab to close its stream" });
+    const next = structuredClone(REFERENCE);
+    next.items.find((i) => i.id === 7).status = "merged";
+    boards.write(key, next, author);
+    await setVisibility("visible");
+    await until(() => streams === 1, { what: "the stream to open again" });
+    await until(() => page.eval(() => document.querySelector(".muted")?.textContent.includes("v2")), { what: "the page to catch up on the write it missed" });
     assert.deepEqual(page.errors, []);
   } finally {
     started.server.closeAllConnections();

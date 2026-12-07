@@ -6,6 +6,8 @@
  * (<details data-fold>, which start folded), across these swaps and visits.
  * Everything else on these pages is links.
  */
+import { visibleStream } from "/static/shared/lib/live-stream.js";
+
 const SETTLE_MS = 150;
 // How often a refresh put off by typing is tried again.
 const RETRY_MS = 1000;
@@ -40,26 +42,35 @@ function typing() {
   return Boolean(field?.closest?.("main form") && field.value);
 }
 
+/** Tries a refresh again shortly, rather than on blur, which a window without focus never sends. */
+function retryLater() {
+  clearTimeout(timer);
+  timer = setTimeout(refresh, RETRY_MS);
+}
+
 async function refresh() {
-  if (typing()) {
-    // Tried again shortly, rather than on blur, which a window without focus never sends.
-    clearTimeout(timer);
-    timer = setTimeout(refresh, RETRY_MS);
-    return;
-  }
+  if (typing()) return retryLater();
   const url = new URL(location.href);
   url.searchParams.set("main", "");
   const res = await fetch(url, { cache: "no-store" });
-  if (res.ok) {
-    document.querySelector("main").innerHTML = await res.text();
-    restoreFolds();
-  }
+  if (!res.ok) return;
+  const html = await res.text();
+  // Checked again, since the human may have started typing while the page was fetched.
+  if (typing()) return retryLater();
+  document.querySelector("main").innerHTML = html;
+  restoreFolds();
 }
 
-const events = new EventSource("/api/store-events");
-events.addEventListener("change", () => {
-  clearTimeout(timer);
-  timer = setTimeout(refresh, SETTLE_MS);
+// Closed while the tab is hidden, so background tabs don't hold the browser's few connections to galley.
+// Each time it connects (the page's first time, a tab shown again, galley restarted), the page catches up once,
+// since a change made while nothing was listening rang nobody.
+visibleStream("/api/store-events", (events) => {
+  // Once caught up, the body says so (data-live="on"), for anything that needs the page settled first, like tests.
+  events.addEventListener("open", () => refresh().finally(() => (document.body.dataset.live = "on")));
+  events.addEventListener("change", () => {
+    clearTimeout(timer);
+    timer = setTimeout(refresh, SETTLE_MS);
+  });
 });
 
 // The ask forms, and the field each one sends: Done with an optional note, or a reply that leaves the ask open.
