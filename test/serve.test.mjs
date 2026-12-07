@@ -49,3 +49,15 @@ test("galley serve serves with no worktree, or waits for the running server to g
   assert.equal(running.pid, serve.pid);
   assert.equal((await fetch(`http://127.0.0.1:${running.port}/`)).status, 200);
 });
+
+test("install waits out an old agent that bootout hasn't finished stopping, trying bootstrap again", () => {
+  const agents = fs.mkdtempSync(path.join(os.tmpdir(), "galley-agents-race-"));
+  let bootstraps = 0;
+  const launchctl = (args) => {
+    if (args[0] !== "bootstrap") return;
+    bootstraps++;
+    if (bootstraps < 3) throw new Error("Bootstrap failed: 5: Input/output error");
+  };
+  assert.equal(runLaunchd(["install"], { agents, launchctl, out: { write() {} } }), 0);
+  assert.equal(bootstraps, 3);
+});
