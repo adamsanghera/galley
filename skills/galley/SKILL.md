@@ -1,9 +1,9 @@
 ---
-name: galley-comments
+name: galley
 description: Hand a stack of branches to a human for review in galley (start its server, give them the link), read and answer the comments they leave on a branch's diff or description, keep each branch's PR description in a linked Markdown file, and read and answer comments they leave on Markdown docs in galley's docs view, ask for answers in the human's own words with form fields in a doc, keep the project's plan as a board in galley and ask the human to do things on its cards, and end every turn with a wait or an ask, using the `galley`, `galley comments`, `galley describe`, `galley docs comments`, `galley docs fields`, `galley board` and `galley link` CLIs. Use when a stack is ready for review, when asked to address, answer, or work through review comments or feedback on a branch, PR, stack or doc reviewed locally, when authoring a stack the human reviews in galley, when the user mentions galley, diffview or mdview (galley's old names), or says "check my comments on <branch or doc>", when you need the human to write something themselves (a PR template's author section, a decision) that you will paste unchanged, when starting or updating a project's plan, or when you need the human to merge, apply, log in or otherwise act.
 ---
 
-# galley comments
+# galley
 
 The human reviews a stack of branches in galley and comments on lines of
 each branch's diff. **galley shows only commits**: edits on disk, staged
@@ -83,6 +83,13 @@ The board is never in the repo: change it only with `galley board`.
   step a person must do (`--op`). When the plan turns out wrong, change the
   cards: add the step nobody foresaw rather than doing it off the board.
   Its history is what the human reads back afterwards.
+- **Make review a status.** Never add a card such as "Review the
+  stack" or "Get X reviewed". Move the PR's own card to `review` while the
+  human reads it in galley, to `pr` once it opens, and to `merged` once it
+  lands. Put the review ask ("reply lgtm to push") on that card, or on the
+  stack's top card. `--op` cards are for the other things only a person
+  can do: merge somewhere galley can't, run an apply, log in, answer a
+  decision.
 - **Link every PR the moment it opens:** `galley board set <card> --status pr
   --pr <number>`, adding `--repo <https url>` when the PR is in another repo.
   The board links each card's PR and lists the open ones at its top, so

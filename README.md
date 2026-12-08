@@ -52,7 +52,7 @@ galley docs notes.md     # a doc, with its folder in the sidebar
 
 A tab opens. Click a line number in a diff, or select text in a doc, and comment. Press ⌘Enter to send.
 
-To have an agent hand you its work and wait on your comments, give it the [`galley-comments` skill](skills/galley-comments/SKILL.md), or have it run:
+To have an agent hand you its work and wait on your comments, give it the [`galley` skill](skills/galley/SKILL.md), or have it run:
 
 ```bash
 galley review --no-wait     # lists missing descriptions, starts or reuses the server, prints the stack's link
@@ -184,7 +184,7 @@ galley docs comments reply 12 -m "Moved it under Rollout."
 galley docs comments wait docs/
 ```
 
-An agent hands you its work by printing the link first, then parking the wait where its host can wake it: a background shell in Cursor, a [pi-subagents](https://github.com/nicobailon/pi-subagents) child in Pi. [`skills/galley-comments/SKILL.md`](skills/galley-comments/SKILL.md) teaches an agent this loop. Copy it into the skills folder that agent loads. Pi reads `~/.pi/agent/skills` and a project's `.pi/skills`.
+An agent hands you its work by printing the link first, then parking the wait where its host can wake it: a background shell in Cursor, a [pi-subagents](https://github.com/nicobailon/pi-subagents) child in Pi. [`skills/galley/SKILL.md`](skills/galley/SKILL.md) teaches an agent this loop. Copy it into the skills folder that agent loads. Pi reads `~/.pi/agent/skills` and a project's `.pi/skills`.
 
 **Comments follow their text.** In a diff, a comment follows its lines' text, not their numbers, so a rebase that moves them keeps it in place. It can sit on unmodified lines as well as changed ones, and those lines are expanded again when you come back. An agent reading the thread sees the lines either way. When the lines themselves change, as when an agent edits them, the thread goes outdated. It leaves the margin for the list (**List** at the top of the margin), says what the lines now read, and links to the version it was made on. The version chip (`v3`) lists every version of a branch's diff that comments were made on. In a doc, a comment follows its paragraph, heading, list item, code block or table row while that block keeps the same text, and goes outdated the same way when it changes.
 
