@@ -90,7 +90,17 @@ const doc = {
   },
 };
 
-export const ANCHOR_TEXT = { lines, file, description, branch, doc };
+/** A region of one of a doc's figures: its card sits level with the rectangle, so it names the figure, and quotes what the figure shows. */
+const figure = {
+  label: (t) => `figure · ${t.figure.src.split("/").pop()}`,
+  noun: "figure",
+  plural: false,
+  excerpt: (t) => (t.quote ? `<blockquote class="thread-quote">${escapeHtml(t.quote)}</blockquote>` : ""),
+  showsExcerpt: (t, { listed }) => listed || t.state === "outdated",
+  nowReads: () => '<p class="now-reads"><strong>The doc no longer shows this figure.</strong></p>',
+};
+
+export const ANCHOR_TEXT = { lines, file, description, branch, doc, figure };
 
 /** The text parts for a thread's kind of anchor. */
 export function anchorText(t) {

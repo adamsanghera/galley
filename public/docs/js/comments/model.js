@@ -5,7 +5,8 @@ import { renderFields } from "../fields.js";
 import { layoutTables } from "../tables.js";
 import { rangeFor } from "./anchors.js";
 import { closeComposer } from "./composer.js";
-import { paintMarks } from "./marks.js";
+import { markOf, paintMarks } from "./marks.js";
+import { renderRegions } from "./regions.js";
 import { activate, renderRail, updateRailMode } from "./rail.js";
 import { renderCommentChrome } from "./topbar.js";
 import { BASE } from "../../../shared/lib/base.js";
@@ -59,9 +60,20 @@ export function renderComments() {
   const comments = state.comments;
   comments.ranges = new Map();
   comments.nowRanges = new Map();
+  // A region thread's rectangle stands in for its text: its card sits level with it, and its tick on the outline with it.
+  const regions = renderRegions(comments.threads, markOf);
   for (const thread of comments.threads) {
     // A field's thread shows in the field itself (fields.js), not as a highlight with a card beside it.
     if (thread.status === "resolved" || thread.field) continue;
+    if (thread.figure) {
+      const el = regions.get(thread.id);
+      if (el) {
+        const range = document.createRange();
+        range.selectNode(el);
+        comments.ranges.set(thread.id, range);
+      }
+      continue;
+    }
     const range = thread.blockIndex !== null && rangeFor(thread);
     if (range) comments.ranges.set(thread.id, range);
     const now = thread.nowReads && rangeFor({ blockIndex: thread.nowReads.blockIndex, quote: "", start: 0 });

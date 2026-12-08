@@ -6,7 +6,8 @@ import { wireCards } from "../../../shared/comments/card-events.js";
 import { actions, discardBatch, sendBatch, sendReply, submitComment } from "./actions.js";
 import { threadAtPoint } from "./anchors.js";
 import { openBatchMenu, setBatching } from "../../../shared/comments/batch.js";
-import { closeComposer, openComposer, updateCommentButton } from "./composer.js";
+import { closeComposer, openComposer, openRegionComposer, updateCommentButton } from "./composer.js";
+import { wireRegionDrawing } from "./regions.js";
 import { activate, deactivate, jumpToThread, openClickedCard, openThreadMenu, renderRail, scheduleLayout, updateRailMode } from "./rail.js";
 import { closeVersionsMenu, toggleVersionsMenu } from "./topbar.js";
 import { jumpToField } from "../fields.js";
@@ -36,7 +37,13 @@ export function initComments() {
     onLink: (link) => (state.comments.activateAfterLoad = Number(link.dataset.threadLink)),
   });
 
+  wireRegionDrawing(openRegionComposer);
   $("#doc").addEventListener("click", (event) => {
+    const region = event.target.closest(".figure-region:not(.drawing)");
+    if (region) {
+      activate(Number(region.dataset.thread));
+      return;
+    }
     if (!getSelection().isCollapsed) return;
     const id = threadAtPoint(event.clientX, event.clientY);
     if (id !== null) activate(id);

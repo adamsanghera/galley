@@ -56,6 +56,8 @@ mdview comments suggest-resolve 12 -m "Moved it under Rollout."
 mdview comments wait docs/                             # returns the moment anything there waits on the agent
 ```
 
+**Figures.** Drag across a figure the doc embeds (`![what it shows](figures/flow.svg)`) to comment on that region of it. The region's rectangle stays on the figure, tinted like its card, and clicking it opens the thread; a plain click still opens the figure in a tab. A region is kept as fractions of the figure, so it holds at any size, and pinned to the figure's `src`, so it survives the figure being redrawn under the same name; it goes outdated when the doc stops embedding the figure. Agents add one with `mdview comments add <doc> --figure <n|src> --rect x,y,w,h`, and `show` prints the region and, for an SVG, the text the figure draws inside it.
+
 Agents reply and suggest that a thread is resolved. Only you resolve or reopen one, in the viewer, or with `--human` in a terminal. **✓ Resolve** sits in every card's header, so a thread resolves in one click without opening it. A suggested thread turns green, and replying to it reopens it. A thread the agent answered shows **Your turn** with a blue edge.
 
 In a comment or reply box, Enter and ⇧Enter start a new line, and ⌘Enter submits. Clicking a card opens it in place, with its reply box focused, and scrolls its text level with it. The switch at the top of the margin flips between cards **Beside text** and a **List** of every thread, grouped by whose turn it is. Once a doc has had a comment, the margin stays when you resolve the last one, so the text does not move sideways.

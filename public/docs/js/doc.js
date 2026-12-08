@@ -53,6 +53,12 @@ function enhance(article) {
   }
   for (const img of article.querySelectorAll("img")) {
     img.addEventListener("click", () => window.open(img.src, "_blank", "noopener"));
+    // A figure's frame shrinks to its image, so one with no size of its own (an SVG with only a viewBox) would draw at nothing: it fills the column instead.
+    const frame = img.closest(".figure");
+    if (!frame) continue;
+    const fit = () => frame.classList.toggle("fills", img.offsetWidth === 0);
+    if (img.complete) fit();
+    else img.addEventListener("load", fit, { once: true });
   }
 }
 

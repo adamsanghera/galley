@@ -425,3 +425,19 @@ test("a field group's answers post together, and one refused answer saves none",
     "the refused post left nothing behind",
   );
 });
+
+test("the page starts a thread on a region of a figure, named by its number, and a bad figure or region is refused", async () => {
+  const doc = "# Figure\n\n![The flow](figures/flow.svg)\n";
+  await fs.mkdir(path.join(dir, "figures"), { recursive: true });
+  await fs.writeFile(path.join(dir, "figures", "flow.svg"), "<svg viewBox='0 0 10 10'></svg>");
+  await fs.writeFile(path.join(dir, "figure.md"), doc);
+  const { sha } = await docJson("figure.md");
+  const created = await post("/docs/api/comments", { path: "figure.md", sha, figure: 0, rect: { x: 0.1, y: 0.1, w: 0.5, h: 0.25 }, body: "This box?" });
+  assert.equal(created.status, 201);
+  const { threads } = JSON.parse((await get(`/docs/api/comments?path=figure.md&sha=${sha}`)).body);
+  assert.deepEqual(threads.map((t) => [t.kind, t.figure]), [["figure", { src: "figures/flow.svg", index: 0, rect: { x: 0.1, y: 0.1, w: 0.5, h: 0.25 } }]]);
+  assert.equal((await post("/docs/api/comments", { path: "figure.md", sha, figure: 3, rect: { x: 0, y: 0, w: 1, h: 1 }, body: "x" })).status, 400);
+  assert.equal((await post("/docs/api/comments", { path: "figure.md", sha, figure: 0, rect: { x: 0, y: 0, w: 0, h: 1 }, body: "x" })).status, 400);
+  assert.equal((await post("/docs/api/comments", { path: "figure.md", sha, figure: "0", rect: { x: 0, y: 0, w: 1, h: 1 }, body: "x" })).status, 400);
+  assert.match(JSON.parse((await get("/docs/api/doc?path=figure.md")).body).html, /<span class="figure" data-figure="0"><img src="[^"]*figures\/flow\.svg"/);
+});

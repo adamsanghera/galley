@@ -7,6 +7,7 @@ import { state } from "../state.js";
 import { anchorFromRange, blockAt } from "./anchors.js";
 import { paintMarks } from "./marks.js";
 import { deactivate } from "./rail.js";
+import { clearDrawing } from "./regions.js";
 
 export function updateCommentButton() {
   const range = selectedRange();
@@ -40,6 +41,27 @@ export function openComposer() {
   paintMarks();
 }
 
+/** Opens the composer on a region just drawn on a figure (regions.js): `el` is the drawn rectangle, which it sits beside. */
+export function openRegionComposer({ figure, rect, el }) {
+  const comments = state.comments;
+  if (!comments.enabled) return;
+  deactivate();
+  const range = document.createRange();
+  range.selectNode(el);
+  const alt = el.closest(".figure")?.querySelector("img")?.alt ?? "";
+  comments.selection = { figure, rect, quote: alt, sha: state.doc.sha, range };
+  const composer = $("#composer");
+  $("#composer-quote").textContent = alt ? `Region of: ${alt}` : "Region of the figure";
+  composer.hidden = false;
+  placeComposer(composer, range, 8);
+  $("#comment-btn").hidden = true;
+  $("#composer-actions").innerHTML = submitButton(comments.batch, { now: "Comment", id: "composer-submit" });
+  const input = $("#composer-text");
+  input.value = comments.composerText;
+  autosize(input);
+  input.focus({ preventScroll: true });
+}
+
 /** Live reload waits while this is true, so the text never moves under a comment being written. */
 export function composerOpen() {
   return !$("#composer").hidden;
@@ -50,6 +72,7 @@ export function closeComposer({ release = true } = {}) {
   if ($("#composer").hidden) return false;
   $("#composer").hidden = true;
   state.comments.selection = null;
+  clearDrawing();
   paintMarks();
   if (release) releaseReload();
   return true;

@@ -478,3 +478,21 @@ test("comments wait wakes on a field's answer", async () => {
   assert.equal(res.status, 0, res.err);
   assert.match(res.out, /field "pr-9"[\s\S]*Answer: Now\./);
 });
+
+test("add puts a thread on a region of a figure, and show tells an agent what the figure draws there", async () => {
+  await fs.mkdir(path.join(dir, "figures"), { recursive: true });
+  await fs.writeFile(path.join(dir, "figures", "locks.svg"), "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='100' viewBox='0 0 200 100'><text x='20' y='30'>FOR UPDATE</text><text x='150' y='80'>blocks UPDATE</text></svg>");
+  const doc = await writeDoc("figure-doc.md", "# Locks\n\n![Row lock modes](figures/locks.svg)\n");
+  const id = startedId(mdview("add", doc, "--figure", "figures/locks.svg", "--rect", "0,0,0.5,0.5", "-m", "Is this the right mode?"));
+  const shown = mdview("show", String(id)).out;
+  assert.match(shown, /region 50% × 50% at 0%, 0% of figures\/locks\.svg under "Locks"/);
+  assert.match(shown, /Text inside the region:\n {4}FOR UPDATE\n/);
+  assert.doesNotMatch(shown, /blocks UPDATE/, "only what lies inside");
+  assert.match(shown, /> \(figure\) Row lock modes/);
+  assert.equal(startedId(mdview("add", doc, "--figure", "0", "--rect", "0.5,0.5,0.5,0.5", "-m", "And this?")) > id, true, "by number too");
+  const refused = mdview("add", doc, "--figure", "2", "--rect", "0,0,1,1", "-m", "x");
+  assert.equal(refused.status, 1);
+  assert.match(refused.err, /no figure 2\. It has 0: figures\/locks\.svg/);
+  assert.equal(mdview("add", doc, "--figure", "0", "-m", "x").status, 2, "--figure needs --rect");
+  assert.equal(mdview("add", doc, "--figure", "0", "--rect", "a,b,c,d", "-m", "x").status, 2);
+});

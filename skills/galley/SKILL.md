@@ -294,6 +294,14 @@ changed, and `show` prints the old block and what it now reads.
 
 `galley docs comments add <doc> --line <n> -m "..."` asks the human about a
 block (`--quote <text>` picks the one block containing it).
+`galley docs comments add <doc> --figure <n|src> --rect x,y,w,h -m "..."`
+asks about a region of a figure the doc embeds (`![…](figures/flow.svg)`):
+the figure by its number in the doc (from 0) or its src, and the region as
+fractions of it, 0 to 1 (`0,0,0.5,0.5` is its top-left quarter). The human
+can draw one too, by dragging across the figure. `show` prints the region,
+and for an SVG the text the figure draws inside it, which is how you see
+what they pointed at: give your figures' labels `<text>` elements with
+`x` and `y`, and their regions will read.
 `galley docs comments wait <doc-or-folder>...` returns the moment anything
 there waits on you, printing those threads (exit 0), or exits 3 at its
 timeout. It has no cursor, so answer every thread waiting on you before you

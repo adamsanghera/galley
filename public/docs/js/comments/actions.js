@@ -18,9 +18,11 @@ export async function submitComment() {
   const input = $("#composer-text");
   const body = input.value.trim();
   if (!body || !comments.selection) return;
-  const { blockIndex, quote, start, sha } = comments.selection;
+  const { blockIndex, quote, start, sha, figure, rect } = comments.selection;
+  // A region of a figure names the figure and its rectangle; a passage, its block and quote.
+  const anchor = figure !== undefined ? { figure, rect } : { blockIndex, quote, start };
   try {
-    await postJson(`${BASE}/docs/api/comments`, { path: state.doc.path, sha, blockIndex, quote, start, body, pending: comments.batch });
+    await postJson(`${BASE}/docs/api/comments`, { path: state.doc.path, sha, ...anchor, body, pending: comments.batch });
     comments.composerText = "";
     // The new thread is drawn on the text it was made on before a reload that waited moves the doc on.
     closeComposer({ release: false });

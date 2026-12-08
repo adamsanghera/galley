@@ -1,0 +1,27 @@
+/*
+ * Figures and the comment regions drawn on them (public/docs/js/comments/regions.js).
+ * A figure's frame shrinks to its image, so a region's percentages are of the image.
+ * A region is tinted as its thread's card is (the --state-* tokens), its fill a light
+ * wash of the same color so the figure still reads through it.
+ */
+.figure { position: relative; display: inline-block; max-width: 100%; line-height: 0; vertical-align: top; cursor: crosshair; touch-action: none; }
+.figure img { display: block; user-select: none; -webkit-user-drag: none; cursor: crosshair; }
+/* One with no size of its own fills the column (doc.js), as it did before it had a frame. */
+.figure.fills { display: block; }
+.figure.fills img { width: 100%; }
+.figure-region {
+  position: absolute;
+  padding: 0;
+  border: 2px solid var(--region, var(--state-open));
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--region, var(--state-open)) 12%, transparent);
+  cursor: pointer;
+}
+.figure-region[data-mark="turn"] { --region: var(--state-turn); }
+.figure-region[data-mark="answered"] { --region: var(--state-answered); }
+.figure-region[data-mark="suggested"] { --region: var(--state-suggested); }
+.figure-region[data-mark="draft"] { --region: var(--state-draft); border-style: dashed; }
+.figure-region[data-active] { border-width: 3px; background: color-mix(in srgb, var(--region, var(--state-open)) 24%, transparent); }
+.figure-region:hover { background: color-mix(in srgb, var(--region, var(--state-open)) 22%, transparent); }
+/* The one being drawn, and the one a composer is open on. */
+.figure-region.drawing { --region: var(--accent); border-style: dashed; pointer-events: none; }

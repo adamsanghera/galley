@@ -4,6 +4,7 @@ import { escapeHtml, truncate } from "../../../shared/lib/format.js";
 import { placeTick } from "../lib/ticks.js";
 import { state, threadById } from "../state.js";
 import { visibleRect } from "./anchors.js";
+import { markActiveRegion } from "./regions.js";
 
 const MARK_PREVIEW_CHARS = 80;
 const HIGHLIGHTS =
@@ -31,7 +32,7 @@ if (HIGHLIGHTS) {
  * draft, suggested, "answered" (the human's comment, which an agent has
  * answered), "turn" (an agent's own thread, asking for the human), or open.
  */
-function markOf(thread) {
+export function markOf(thread) {
   if (thread?.pending) return "draft";
   if (thread?.status === "suggested") return "suggested";
   if (thread?.waitingOn !== "human") return "open";
@@ -41,6 +42,7 @@ function markOf(thread) {
 /** Paints every comment mark: the highlights in the text and the ticks on the TOC's line. */
 export function paintMarks() {
   renderTocMarks();
+  markActiveRegion(state.comments.active);
   if (!HIGHLIGHTS) return;
   for (const highlight of Object.values(HIGHLIGHTS)) highlight.clear();
   const comments = state.comments;
