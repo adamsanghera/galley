@@ -102,7 +102,7 @@ export function activate(id, { scroll = false } = {}) {
   paintMarks();
   if (scroll && range) {
     const rect = range.getBoundingClientRect();
-    if (rect.top < SPY_OFFSET_PX || rect.bottom > innerHeight) scrollBy({ top: rect.top - innerHeight / 3, behavior: "smooth" });
+    if (rect.top < SPY_OFFSET_PX || rect.bottom > innerHeight) scrollBy({ top: rect.top - innerHeight / 3, behavior: "instant" });
   }
   if ($("#rail").classList.contains("listing")) $(`#rail .thread[data-thread="${id}"]`)?.scrollIntoView({ block: "nearest" });
 }

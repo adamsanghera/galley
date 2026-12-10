@@ -98,7 +98,8 @@ export function showError(rel, err) {
   root.classList.add("no-toc");
 }
 
-export function scrollToHash(hash, behavior = "smooth") {
+/** Jumps to the heading or element a fragment names, at once: a click on a link or the outline lands there, never animates there. */
+export function scrollToHash(hash) {
   if (!hash || hash === "#") return;
   let id = hash.slice(1);
   try {
@@ -108,7 +109,7 @@ export function scrollToHash(hash, behavior = "smooth") {
   }
   const target = document.getElementById(id);
   openTogglesAround(target);
-  target?.scrollIntoView({ behavior, block: "start" });
+  target?.scrollIntoView({ behavior: "instant", block: "start" });
 }
 
 /**
@@ -203,7 +204,7 @@ export async function loadDoc(rel, { keepScroll = false, hash = location.hash, v
   watch(doc.path);
 
   if (keepScroll) window.scrollTo(0, scrollY);
-  else if (hash) scrollToHash(hash, "auto");
+  else if (hash) scrollToHash(hash);
   else window.scrollTo(0, 0);
   updateScroll();
   docHooks.loaded();
