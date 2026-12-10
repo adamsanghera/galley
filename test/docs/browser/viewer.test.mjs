@@ -348,6 +348,31 @@ test("f toggles the file list, but not with ⌘ held or while typing", { skip: c
   assert.equal(await hidden(), before, "an f typed in the filter is just a letter");
 });
 
+test("c hides the comment margin and shows it again, but not with ⌘ held or while typing, and opening a thread brings it back", { skip: chromeMissing }, async (t) => {
+  const { page } = await setup(t, { before: (v) => threadOn(v, "The end.") });
+  const docked = () => page.eval(() => document.documentElement.classList.contains("rail-docked"));
+  const press = (init, target = "body") =>
+    page.eval((init, target) => document.querySelector(target).dispatchEvent(new KeyboardEvent("keydown", { key: "c", bubbles: true, cancelable: true, ...init })), init, target);
+  await page.waitFor(() => document.documentElement.classList.contains("rail-docked"), { what: "the rail to dock" });
+
+  await press({});
+  assert.equal(await docked(), false, "c hides it");
+  assert.equal(await page.eval(() => localStorage.getItem("mdview.comments")), "hidden", "and remembers that");
+  await press({}, "#filter");
+  assert.equal(await docked(), false, "a c typed in the filter is just a letter");
+  await press({ metaKey: true });
+  assert.equal(await docked(), false, "⌘C is copy");
+  await press({});
+  assert.equal(await docked(), true, "c shows it again");
+
+  await press({});
+  await page.waitFor(() => document.querySelector("#toc .toc-mark"), { what: "the outline's tick" });
+  await click(page, "#toc .toc-mark");
+  await page.waitFor(() => document.querySelector("#rail .thread.expanded"), { what: "the thread to open" });
+  assert.equal(await docked(), true, "opening a thread brings the margin back");
+  assert.equal(await page.eval(() => localStorage.getItem("mdview.comments")), null);
+});
+
 test("a field takes an answer, shows when the agent took it, resolves in place, and reopens on a new answer", { skip: chromeMissing }, async (t) => {
   const FORM = "# Plan\n\n## PR 8\n\n```galley-field id=pr-8\nMotivation: **why**?\n```\n\n## PR 9\n\n```galley-field id=pr-9\nAnd this one?\n```\n";
   const { page, viewer } = await setup(t, { files: { "plan.md": FORM } });

@@ -30,6 +30,8 @@ export const state = {
     listMode: false,
     /** Set once the margin has held a thread on the doc shown, so resolving the last one does not take the margin away and move the doc sideways. */
     railHeld: false,
+    /** Set by `c` to keep the margin away until `c` again, or until a thread is opened or made. */
+    hidden: localStorage.getItem("mdview.comments") === "hidden",
     replyText: new Map(),
     selection: null,
     composerText: "",

@@ -101,6 +101,7 @@ galley docs --port 5000 --no-open      # first port to try, and no browser tab
 |---|---|
 | `/` | filter files (Enter opens the first match, Esc clears) |
 | `f` | show or hide the file list |
+| `c` | show or hide the comments; opening or making a thread brings them back |
 | ⌘⇧M | comment on the selected text |
 
 **Rendering.** GitHub-flavored Markdown: tables, task lists, footnotes and syntax-highlighted code. Relative links between docs open in the viewer, with images served alongside. The sidebar and links reach only files under the root; a link that climbs above it shows dotted. The **.\*** toggle beside the filter adds hidden folders like `.github`.

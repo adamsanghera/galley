@@ -8,7 +8,7 @@ import { threadAtPoint } from "./anchors.js";
 import { openBatchMenu, setBatching } from "../../../shared/comments/batch.js";
 import { closeComposer, openComposer, openRegionComposer, updateCommentButton } from "./composer.js";
 import { wireRegionDrawing } from "./regions.js";
-import { activate, deactivate, jumpToThread, openClickedCard, openThreadMenu, renderRail, scheduleLayout, updateRailMode } from "./rail.js";
+import { activate, deactivate, jumpToThread, openClickedCard, openThreadMenu, renderRail, scheduleLayout, toggleComments, updateRailMode } from "./rail.js";
 import { closeVersionsMenu, toggleVersionsMenu } from "./topbar.js";
 import { jumpToField } from "../fields.js";
 
@@ -88,10 +88,10 @@ export function initComments() {
     if (root.classList.contains("rail-docked")) {
       state.comments.listMode = !state.comments.listMode;
       updateRailMode();
+      renderRail();
     } else {
-      root.classList.toggle("drawer-open");
+      toggleComments();
     }
-    renderRail();
   });
 
   // A click inside the selection collapses it only after mouseup, so check on the next tick.

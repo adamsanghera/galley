@@ -1,8 +1,8 @@
-/** Keyboard shortcuts: ⌘⇧M comments, / filters files, f toggles the file list, Escape closes things. */
+/** Keyboard shortcuts: ⌘⇧M comments, / filters files, f toggles the file list, c shows or hides comments, Escape closes things. */
 import { $, root } from "./dom.js";
 import { openBatchMenu } from "../../shared/comments/batch.js";
 import { closeComposer, openComposer } from "./comments/composer.js";
-import { deactivate, openThreadMenu } from "./comments/rail.js";
+import { deactivate, openThreadMenu, toggleComments } from "./comments/rail.js";
 import { closeVersionsMenu } from "./comments/topbar.js";
 import { navigate } from "./nav.js";
 import { renderTree, showSidebar, toggleSidebar } from "./sidebar.js";
@@ -24,6 +24,9 @@ export function watchShortcuts() {
     } else if (event.key === "f" && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
       event.preventDefault();
       toggleSidebar();
+    } else if (event.key === "c" && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      event.preventDefault();
+      toggleComments();
     } else if (event.target === $("#filter")) {
       if (event.key === "Escape") {
         $("#filter").value = "";

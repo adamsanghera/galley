@@ -30,6 +30,7 @@ The sidebar and links reach only files under the root. A link that climbs above 
 |---|---|
 | `/` | filter files (Enter opens the first match, Esc clears) |
 | `f` | show or hide the file list |
+| `c` | show or hide the comments; opening or making a thread brings them back |
 
 A toggle's first line is its title. Everything else in the item, including nested bullets and other toggles, shows once you open it:
 

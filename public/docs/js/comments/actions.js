@@ -5,6 +5,7 @@ import { releaseReload, reloadDoc } from "../doc.js";
 import { state } from "../state.js";
 import { closeComposer } from "./composer.js";
 import { loadComments } from "./model.js";
+import { revealComments } from "./rail.js";
 import { BASE } from "../../../shared/lib/base.js";
 
 export const actions = threadActions({ base: `${BASE}/docs`, comments: state.comments, reload: () => loadComments(), postJson, toast });
@@ -24,6 +25,7 @@ export async function submitComment() {
   try {
     await postJson(`${BASE}/docs/api/comments`, { path: state.doc.path, sha, ...anchor, body, pending: comments.batch });
     comments.composerText = "";
+    revealComments();
     // The new thread is drawn on the text it was made on before a reload that waited moves the doc on.
     closeComposer({ release: false });
     getSelection().removeAllRanges();

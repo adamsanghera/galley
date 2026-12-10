@@ -22,7 +22,7 @@ export function updateRailMode() {
   root.classList.remove("toc-yields");
   if (commentThreads().some((t) => t.status !== "resolved")) comments.railHeld = true;
   const { docked, tocYields } = railLayout({
-    wanted: comments.listMode || comments.railHeld,
+    wanted: !comments.hidden && (comments.listMode || comments.railHeld),
     content: $(".content").clientWidth,
     toc: $("#toc-pane").offsetWidth,
     doc: parseFloat(getComputedStyle($("#doc")).maxWidth),
@@ -32,6 +32,37 @@ export function updateRailMode() {
   root.classList.toggle("toc-yields", tocYields);
   root.classList.toggle("rail-docked", docked);
   if (docked) root.classList.remove("drawer-open");
+}
+
+function setHidden(hidden) {
+  state.comments.hidden = hidden;
+  if (hidden) localStorage.setItem("mdview.comments", "hidden");
+  else localStorage.removeItem("mdview.comments");
+}
+
+/**
+ * `c`: hides the docked margin and remembers that, or brings it back. On a
+ * window too narrow to dock, it opens or closes the drawer instead.
+ */
+export function toggleComments() {
+  if (!state.comments.enabled) return;
+  if (root.classList.contains("rail-docked")) {
+    setHidden(true);
+    updateRailMode();
+  } else if (root.classList.contains("drawer-open")) {
+    root.classList.remove("drawer-open");
+  } else {
+    revealComments();
+    if (!root.classList.contains("rail-docked")) root.classList.add("drawer-open");
+  }
+  renderRail();
+}
+
+/** Opening a thread or making one brings back a margin hidden with c: the reader wants to see it. */
+export function revealComments() {
+  if (!state.comments.hidden) return;
+  setHidden(false);
+  updateRailMode();
 }
 
 export function onLayoutChange() {
@@ -97,6 +128,7 @@ export function activate(id, { scroll = false } = {}) {
   const range = comments.ranges.get(id) ?? comments.nowRanges.get(id);
   if (range) openTogglesAround(range.startContainer);
   comments.active = id;
+  revealComments();
   if (!root.classList.contains("rail-docked")) root.classList.add("drawer-open");
   renderRail();
   paintMarks();
